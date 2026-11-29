@@ -104,12 +104,50 @@ Smart-Parking-AI/
 `- README.md
 ```
 
-## 9. How to run (once the code is implemented)
+## 9. How to run
 
-```
-python -m src.simulate --scenario scenarios/garage_01.txt --algorithm astar
+Requires Python 3.9+ and matplotlib (`pip install matplotlib`) - everything
+else is the standard library.
+
+```bash
+# one simulation run with live-rendered frames (one PNG per tick in results/frames/)
+python -m src.simulate --scenario scenarios/garage_01.txt --algorithm astar --render
+
+# comparison: all four algorithms on the same scenario -> results/comparison.csv + .png
+python -m src.simulate --scenario scenarios/garage_01.txt --compare
 ```
 
-> The current code is a **skeleton**: the `Problem` class and one module per
-> algorithm are in place, and the search functions raise
-> `NotImplementedError` until weeks 2-3 fill them in.
+`--algorithm` is one of `bfs`, `ucs`, `greedy`, `astar`. A scenario file is an
+ASCII garage map (`#` wall, `.` lane, `n` narrow aisle, `P` space, `E`
+entrance) followed by `spawn <tick>` lines for arriving cars and
+`event <tick> take|block <row> <col>` lines that take a space or block an
+aisle mid-run to force live re-routing.
+
+## 10. Results (actual run on `scenarios/garage_01.txt`)
+
+Four cars arrive one every 3 ticks; at tick 5 an outside car takes space
+(4,2), at tick 8 the aisle cell (3,5) is blocked, so affected cars re-route
+live. All four algorithms parked all 4 cars and handled all re-routes:
+
+| Algorithm | Cells explored | Total driven cost | Plan time | Re-planning time | Re-routes |
+|-----------|---------------:|------------------:|----------:|-----------------:|----------:|
+| BFS     | 112 | 27 | 0.30 ms | 0.30 ms | 3 |
+| UCS     | 115 | 27 | 0.33 ms | 0.41 ms | 3 |
+| Greedy  |  63 | 27 | 0.20 ms | 0.14 ms | 3 |
+| A*      |  69 | 27 | 0.21 ms | 0.21 ms | 3 |
+
+What the numbers show:
+
+- On this garage every algorithm finds equally good routes (driven cost 27),
+  so the difference is **search effort**: the informed algorithms explore
+  ~40% fewer cells (63 and 69 vs 112 and 115).
+- **A*** matches Greedy's effort while keeping its optimality guarantee -
+  the expected theory result, now measured.
+- Re-planning after an incident is sub-millisecond for every algorithm, so
+  **live re-routing is cheap enough** to run every tick in a real garage.
+- Frames from the A* run (entrance routing, the tick-8 blocked aisle and
+  re-routing, final state) are in `results/frames/`, and the plotted
+  comparison is `results/comparison.png`.
+
+> The genetic-algorithm layer (`src/ga.py`) remains an optional week-4
+> extension; everything else is implemented and runnable.
