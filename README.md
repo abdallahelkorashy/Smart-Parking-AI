@@ -6,6 +6,18 @@ A simulated smart-garage guidance system: instead of drivers circling the lanes
 looking for a free space, the system assigns a space to every entering car and
 guides it there by the shortest route, re-routing live as the garage changes.
 
+## Team (7 members)
+
+| # | Member | Role |
+|---|--------|------|
+| 1 | Abdallah Mohammed Elsayed Elkorashy | Team lead: integration, repo, final report |
+| 2 | Muhammed Saleh Fetouh Elsayad | Problem formulation and garage model (grid, states, PEAS) |
+| 3 | Omar Elbakry Yehia Elbakry | Uninformed search (BFS, UCS) |
+| 4 | Omar Abdelaziem Mohammed Soliman | Informed search (Greedy, A*) and the heuristic |
+| 5 | Mazen Nabil Mohammed Elrasi | Simulation and visualization (animation, live metrics panel) |
+| 6 | Eslam Gamal Elbana | Live re-routing and multi-car coordination |
+| 7 | Ziad Amir Mohammed Reda | Metrics, comparison plots and the GA layer |
+
 ## 1. Problem and today's natural logic
 
 Drivers entering a multi-aisle parking garage circle the lanes looking for a
@@ -80,12 +92,12 @@ a car plans and moves), **discrete** and **sequential**.
 
 ## 7. Four-week plan
 
-| Week | Goal | Output |
-|------|------|--------|
-| 1 | Garage model + problem formulation | Grid representation, scenario generator, shared `Problem` class, proposal finalized |
-| 2 | Search algorithms + visual simulation | BFS/UCS/Greedy/A* working; animated grid with moving cars and route arrows |
-| 3 | Dynamic re-routing + metrics | Live re-planning on lot changes; metrics logging; comparison table and plots |
-| 4 | GA layer (optional) + packaging | Genetic assignment experiment; report; presentation rehearsal and slides |
+| Week | Goal | Output | Lead members |
+|------|------|--------|--------------|
+| 1 | Garage model + problem formulation | Grid representation, scenario generator, shared `Problem` class, proposal | #2, #1 |
+| 2 | Search algorithms + visual simulation | BFS/UCS/Greedy/A* working; animated grid with moving cars and route arrows | #3, #4, #5 |
+| 3 | Dynamic re-routing + metrics | Live re-planning on lot changes; metrics logging; comparison table and plots | #6, #7 |
+| 4 | GA layer (optional) + packaging | Genetic assignment experiment; report; presentation rehearsal and slides | #7, #1, all |
 
 ## 8. Repository structure
 
