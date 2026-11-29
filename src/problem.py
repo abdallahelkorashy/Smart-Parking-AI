@@ -1,19 +1,18 @@
-"""Shared Problem definition: the interface every search algorithm uses.
-
-Week 1 deliverable - currently a skeleton.
-"""
+"""Shared Problem definition: the interface every search algorithm uses."""
 
 from __future__ import annotations
 
-from typing import List, Tuple
+from typing import List
 
 from .grid import Grid, Position
 
 State = Position  # the car's current cell
+ACTIONS = ("UP", "DOWN", "LEFT", "RIGHT")
+DELTA = {"UP": (-1, 0), "DOWN": (1, 0), "LEFT": (0, -1), "RIGHT": (0, 1)}
 
 
 class ParkingProblem:
-    """Route one car from the entrance to its assigned free space."""
+    """Route one car from the entrance (or its current cell) to a free space."""
 
     def __init__(self, grid: Grid, start: State, goal: State) -> None:
         self.grid = grid
@@ -21,19 +20,23 @@ class ParkingProblem:
         self.goal = goal
 
     def actions(self, state: State) -> List[str]:
-        # TODO (week 1): return the legal moves among Up/Down/Left/Right.
-        raise NotImplementedError
+        out = []
+        for a in ACTIONS:
+            dr, dc = DELTA[a]
+            nxt = (state[0] + dr, state[1] + dc)
+            if nxt in self.grid.neighbors(state, goal=self.goal) or nxt == self.goal:
+                out.append(a)
+        return out
 
     def result(self, state: State, action: str) -> State:
-        # TODO (week 1): apply a move and return the next cell.
-        raise NotImplementedError
+        dr, dc = DELTA[action]
+        return (state[0] + dr, state[1] + dc)
 
     def goal_test(self, state: State) -> bool:
         return state == self.goal
 
     def step_cost(self, state: State, action: str, next_state: State) -> float:
-        # TODO (week 1): 1 for a normal lane cell, more for narrow/ramp cells.
-        return 1.0
+        return self.grid.cell(next_state).step_cost
 
     def heuristic(self, state: State) -> float:
         """Manhattan distance to the goal - used by Greedy and A*."""
