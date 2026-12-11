@@ -1,0 +1,24 @@
+name: sync-content
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Replace repository content with the team project content
+        run: |
+          set -euo pipefail
+          git config user.name "abdallahelkorashy"
+          git config user.email "abdallahelkorashy@users.noreply.github.com"
+          tmp="$(mktemp -d)"
+          git clone --depth 1 https://github.com/omarsolimano6345-cpu/smart-parking.git "$tmp/src"
+          rm -rf "$tmp/src/.git"
+          find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp -a "$tmp/src/." .
+          git add -A
+          git commit -m "Replace repository content with the team smart-parking project"
+          git push origin HEAD:main
