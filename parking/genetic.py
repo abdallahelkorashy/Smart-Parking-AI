@@ -103,3 +103,17 @@ def evolve(problem, size=80, generations=200, pc=0.8, pm=0.05, elite=2, k=3, see
     history.append(problem.cost(best))
     return {"best": best, "cost": problem.cost(best), "history": history,
             "baseline": problem.first_come(), "baseline_cost": problem.cost(problem.first_come())}
+
+
+def evolve_best(problem, runs=8, **options):
+    """Run the GA with several seeds and keep the best assignment.
+
+    The GA is stochastic, so a single seed can land on a local optimum. Taking the
+    best of a few runs is the usual fix and it costs a couple of seconds here.
+    """
+    best = None
+    for seed in range(1, runs + 1):
+        result = evolve(problem, seed=seed, **options)
+        if best is None or result["cost"] < best["cost"]:
+            best = result
+    return best
