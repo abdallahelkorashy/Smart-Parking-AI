@@ -1,0 +1,43 @@
+{
+  "episodes": 500,
+  "fill": 0.85,
+  "agents": {
+    "regular": [
+      {
+        "agent": "Simple reflex",
+        "parked": 27,
+        "drive": 7.0,
+        "walk": 6.5,
+        "score": 151.7
+      },
+      {
+        "agent": "Model-based",
+        "parked": 66,
+        "drive": 9.0,
+        "walk": 8.0,
+        "score": 84.5
+      },
+      {
+        "agent": "Goal-based",
+        "parked": 96,
+        "drive": 7.8,
+        "walk": 8.3,
+        "score": 31.1
+      },
+      {
+        "agent": "Utility-based",
+        "parked": 92,
+        "drive": 8.5,
+        "walk": 6.9,
+        "score": 37.2
+      },
+      {
+        "agent": "Learning",
+        "parked": 93,
+        "drive": 8.5,
+        "walk": 7.0,
+        "score": 35.6
+      }
+    ]
+  }
+}
