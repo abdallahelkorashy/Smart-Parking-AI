@@ -4,7 +4,7 @@ An interactive two-floor smart garage that finds the best parking spot for every
 
 Pure Python 3 standard library on the back end and a plain HTML canvas on the front end. There is nothing to install.
 
-![Smart Parking: the two-floor garage, the tab bar and the search comparison table](docs/screenshot.png)
+![Smart Parking: the two-floor garage, the tab bar and the search comparison table](https://github.com/user-attachments/assets/ae419742-6921-41bb-b7fb-9e60071bc5ae)
 
 ## Team (7 members)
 
