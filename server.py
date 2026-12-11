@@ -2,6 +2,8 @@
 import json
 import random
 import sys
+import threading
+import time
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from functools import partial
 from pathlib import Path
@@ -10,7 +12,7 @@ from parking.abstraction import DecisionProblem
 from parking.adversarial import ParkingDuel, play
 from parking.agents import UtilityBasedAgent, compare
 from parking.garage import Garage, ParkingProblem, LAYOUT, DRIVERS
-from parking.genetic import Assignment, evolve
+from parking.genetic import Assignment, evolve_best
 from parking.lab import (alphabeta_trace, genetic_example, heuristic_experiment,
                          inflated_map, trace_best_first)
 from parking.problem import SLIDE_MAP
@@ -56,9 +58,23 @@ def api_best(data):
     return {"options": agent.rank(g, tuple(data.get("start") or g.entrance))[:5]}
 
 
+_AGENTS = {}                 # the 500-world comparison takes ~25s, so it runs once per driver
+
+
 def api_agents(data):
     driver = data.get("driver", "regular")
-    return {"rows": compare(500, driver)}
+    if driver not in _AGENTS:
+        _AGENTS[driver] = compare(500, driver)
+    return {"rows": _AGENTS[driver]}
+
+
+def warm_agents():
+    """Compute the slow comparison in the background so the tab opens instantly."""
+    time.sleep(1)            # let the page load first
+    try:
+        api_agents({"driver": "regular"})
+    except Exception:        # a warm-up must never take the server down
+        pass
 
 
 def api_duel(data):
@@ -73,18 +89,38 @@ def api_duel(data):
     return out
 
 
+def busy_garage(garage, cars):
+    """A full garage with exactly as many free spots as cars, keeping a mix of types.
+
+    The assignment problem only matters when spots are scarce: with plenty of free
+    spots, first-come-first-served is already optimal and the GA can only tie it.
+    Here an early car that takes the nearest spot pushes a later car far away, which
+    is the situation the genetic algorithm is there to fix.
+    """
+    layout = garage.layout
+    cells = [(f, r, c) for f in range(len(layout))
+             for r in range(len(layout[f])) for c in range(len(layout[f][r]))]
+    kind = lambda s: layout[s[0]][s[1]][s[2]]
+    rng = random.Random(5)
+    free = []
+    for letter, share in (("H", 2), ("E", 2)):          # keep some special spots free
+        pool = [s for s in cells if kind(s) == letter]
+        rng.shuffle(pool)
+        free += pool[:share]
+    pool = [s for s in cells if kind(s) == "P"]
+    rng.shuffle(pool)
+    free += pool[:len(cars) - len(free)]
+    garage.occupied = {s for s in cells if kind(s) in "PHE"} - set(free)
+    return garage
+
+
 def api_genetic(data):
     cars = ["regular"] * 8 + ["accessible"] * 2 + ["electric"] * 2
     random.Random(3).shuffle(cars)
-    garage = world(data)
-    # a group of 12 needs room: if the garage is too full, some cars leave first
-    spots, rng = garage.find("PHE"), random.Random(5)
-    taken = [s for s in spots if s in garage.occupied]
-    missing = 18 - (len(spots) - len(taken))
-    if missing > 0:
-        garage.occupied -= set(rng.sample(taken, min(missing, len(taken))))
+    garage = busy_garage(world(data), cars)
     problem = Assignment(garage, cars)
-    return {**evolve(problem), "drivers": cars, "occupied": sorted(garage.occupied)}
+    best = evolve_best(problem, runs=8)
+    return {**best, "drivers": cars, "occupied": sorted(garage.occupied), "runs": 8}
 
 
 def api_traffic(data):
@@ -130,5 +166,6 @@ class Handler(SimpleHTTPRequestHandler):
 
 if __name__ == "__main__":
     port = int(sys.argv[1]) if len(sys.argv) > 1 else 8000
+    threading.Thread(target=warm_agents, daemon=True).start()
     print(f"Smart Parking is running on http://localhost:{port}")
     ThreadingHTTPServer(("127.0.0.1", port), partial(Handler, directory=str(WEB))).serve_forever()
