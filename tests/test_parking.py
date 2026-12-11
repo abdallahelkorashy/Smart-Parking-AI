@@ -3,6 +3,7 @@
 Run with `python -m unittest` from the repository root, or directly as
 `python tests/test_parking.py` (the path line below makes both work).
 """
+import json
 import random
 import sys
 import unittest
@@ -117,6 +118,14 @@ class Parking(unittest.TestCase):
         rows = compare(100)
         self.assertEqual(len(rows), 5)
         self.assertLess(rows[3]["score"], rows[0]["score"])
+
+    def test_committed_agents_json_matches_a_fresh_run(self):
+        """results/agents.json is what the Agents tab shows, so it has to match the code."""
+        from make_results import agent_rows
+        path = Path(__file__).resolve().parent.parent / "results" / "agents.json"
+        data = json.loads(path.read_text())
+        self.assertEqual(data["episodes"], 500)
+        self.assertEqual(data["agents"]["regular"], agent_rows())
 
 
 if __name__ == "__main__":
