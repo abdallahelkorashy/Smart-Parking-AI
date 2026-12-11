@@ -1,11 +1,20 @@
-"""Expected numbers come straight from the section slides."""
+"""Expected numbers come straight from the section slides.
+
+Run with `python -m unittest` from the repository root, or directly as
+`python tests/test_parking.py` (the path line below makes both work).
+"""
+import random
+import sys
 import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from parking.abstraction import DecisionProblem
 from parking.adversarial import TreeGame, ParkingDuel, search_game, play
 from parking.agents import compare
 from parking.garage import Garage, ParkingProblem, DRIVERS
-from parking.genetic import roulette, one_point, bit_flip, Assignment, evolve
+from parking.genetic import roulette, one_point, bit_flip, Assignment, evolve, evolve_best
 from parking.problem import SLIDE_MAP
 from parking.traffic import simulate
 from parking.lab import alphabeta_trace, genetic_example, heuristic_experiment, inflated_map, trace_best_first
@@ -93,6 +102,16 @@ class Parking(unittest.TestCase):
         out = evolve(problem, generations=80)
         self.assertEqual(len(set(out["best"])), 8)
         self.assertEqual(out["history"], sorted(out["history"], reverse=True))
+
+    def test_genetic_beats_first_come_on_a_full_garage(self):
+        """S7 is only worth showing when spots are scarce: there the GA has to beat the greedy baseline."""
+        from server import busy_garage
+        cars = ["regular"] * 8 + ["accessible"] * 2 + ["electric"] * 2
+        random.Random(3).shuffle(cars)
+        problem = Assignment(busy_garage(Garage(), cars), cars)
+        best = evolve_best(problem, runs=8)
+        self.assertEqual(len(set(best["best"])), 12)
+        self.assertLess(best["cost"], problem.cost(problem.first_come()))
 
     def test_agents(self):
         rows = compare(100)
