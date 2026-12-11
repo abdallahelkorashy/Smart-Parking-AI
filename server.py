@@ -11,7 +11,7 @@ from pathlib import Path
 from parking.abstraction import DecisionProblem
 from parking.adversarial import ParkingDuel, play
 from parking.agents import UtilityBasedAgent, compare
-from parking.garage import Garage, ParkingProblem, LAYOUT, DRIVERS
+from parking.garage import Garage, ParkingProblem, LAYOUT
 from parking.genetic import Assignment, evolve_best
 from parking.lab import (alphabeta_trace, genetic_example, heuristic_experiment,
                          inflated_map, trace_best_first)
@@ -58,18 +58,51 @@ def api_best(data):
     return {"options": agent.rank(g, tuple(data.get("start") or g.entrance))[:5]}
 
 
-_AGENTS = {}                 # the 500-world comparison takes ~25s, so it runs once per driver
+RESULTS = Path(__file__).parent / "results"
+AGENT_FILE = RESULTS / "agents.json"
+
+# The 500-world comparison takes about 25 s on a laptop, so it is computed once per
+# driver, kept in memory and persisted in results/agents.json (make_results.py writes
+# the committed copy, so the tab normally reads it from disk and never computes).
+_AGENTS = {}
+_AGENT_LOCK = threading.Lock()
+
+
+def cached_agents(driver):
+    """Rows from results/agents.json, or None when that file is missing or has no entry."""
+    try:
+        return json.loads(AGENT_FILE.read_text())["agents"][driver] or None
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+
+
+def save_agents(driver, rows):
+    """Persist a freshly computed comparison; a read-only checkout must not break the tab."""
+    try:
+        RESULTS.mkdir(exist_ok=True)
+        AGENT_FILE.write_text(json.dumps({"episodes": 500, "fill": 0.85,
+                                          "agents": {driver: rows}}, indent=2) + "\n")
+    except OSError:
+        pass
 
 
 def api_agents(data):
     driver = data.get("driver", "regular")
-    if driver not in _AGENTS:
-        _AGENTS[driver] = compare(500, driver)
+    rows = _AGENTS.get(driver)
+    if rows is not None:                     # already in memory: instant
+        return {"rows": rows}
+    with _AGENT_LOCK:                        # one run at a time: a second click waits for the
+        if driver not in _AGENTS:            # first instead of starting a second 25 s run
+            rows = cached_agents(driver)
+            if rows is None:
+                rows = compare(500, driver)
+                save_agents(driver, rows)
+            _AGENTS[driver] = rows
     return {"rows": _AGENTS[driver]}
 
 
 def warm_agents():
-    """Compute the slow comparison in the background so the tab opens instantly."""
+    """Load the committed comparison in the background so the tab opens instantly."""
     time.sleep(1)            # let the page load first
     try:
         api_agents({"driver": "regular"})
