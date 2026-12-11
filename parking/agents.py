@@ -9,7 +9,7 @@ Environment type: multi-agent, dynamic, stochastic, sequential, discrete.
 import random
 
 from .garage import Garage, ParkingProblem, SPOTS, DRIVERS
-from .search import astar, ucs
+from .search import astar
 
 WALK_WEIGHT, FAIL_SCORE, MAX_STEPS = 2, 200, 150
 
