@@ -167,7 +167,7 @@ const tabs={
   $("out").textContent="Evolving...";const d=await api("genetic",world()),h=d.history,max=Math.max(...h),min=Math.min(...h);
   const pts=h.map((v,i)=>`${i/(h.length-1)*300},${95-(v-min)/(max-min||1)*90}`).join(" ");
   $("out").innerHTML=`<p>12 arriving cars and exactly 12 free spots. Total cost (lower is better), genetic algorithm best of ${d.runs} runs:</p><p>First come, first served: <b>${d.baseline_cost}</b><br>Genetic algorithm: <b>${d.cost}</b></p><svg viewBox="0 0 300 100" style="width:100%"><polyline fill="none" stroke="#2dd4bf" stroke-width="2" points="${pts}"/></svg><div class="dim">best cost per generation</div>`+table(["Car","Driver","Spot"],d.best.map((s,i)=>tr([i+1,d.drivers[i],key(s)])));
-  $("out").insertAdjacentHTML("beforeend","<p>If the garage was too full, some parked cars left to make room for the group.</p>");
+  $("out").insertAdjacentHTML("beforeend","<p class=dim>The garage is filled on purpose: exactly 12 free spots for 12 cars, so where each car parks actually matters.</p>");
   stop();occ=new Set(d.occupied.map(key));overlay={mark:new Set(d.best.map(key))};draw();
  }};
 function mini(c,seen,path,car){
