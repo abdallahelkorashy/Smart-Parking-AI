@@ -4,6 +4,8 @@ An interactive two-floor smart garage that finds the best parking spot for every
 
 Pure Python 3 standard library on the back end and a plain HTML canvas on the front end. There is nothing to install.
 
+![Smart Parking: the two-floor garage, the tab bar and the search comparison table](docs/screenshot.png)
+
 ## Team (7 members)
 
 | # | Member | Role |
@@ -38,7 +40,7 @@ A car enters at `X`, has to park, and then people walk to the lift `L`. The gara
 | Best spot | A utility-based agent ranks every free spot by -(drive + 2 × walk) and drives to the best one. Change the garage while it drives and it re-plans from its current position. | S1, S2 |
 | Agents | The five agent types of the course compared on the same 500 simulated worlds. | S2 |
 | Duel | Two drivers compete for the same spots using minimax, alpha-beta pruning and an evaluation function. | S6 |
-| Genetic | A genetic algorithm assigns 12 arriving cars to spots at once and is compared with first-come-first-served. | S7 |
+| Genetic | A genetic algorithm assigns 12 arriving cars to the 12 free spots of a full garage at once and is compared with first-come-first-served. | S7 |
 | Race | BFS, UCS and A* race side by side to the farthest free spot. | S4, S5 |
 | Live traffic | Many cars arrive, park and leave. Each is an agent that re-plans when someone takes its spot. | S2 |
 | Slides lab | Step-by-step traces that reproduce the exact numbers printed in the slides. | S5, S6, S7 |
@@ -88,11 +90,11 @@ Performance measure: drive cost + 2 × walking distance to the lift, and 200 if 
 
 Goal-based beats utility-based here because, in a crowded garage, the utility agent often aims at a distant spot that is taken before it arrives. The learning agent reduces this slightly. In a less crowded garage (70% full) utility-based is better.
 
-The genetic algorithm improves only slightly on first-come-first-served (for example a total cost of 386 against 389). The problem is small and the baseline is strong, and a genetic algorithm gives no guarantee of the optimum.
+The genetic algorithm is compared with first-come-first-served on a full garage: 12 cars and exactly 12 free spots, mixing regular, accessible and electric. That is where the assignment matters, because the greedy baseline hands out spots in arrival order and an early car can take the spot a later car needed, leaving some cars without a suitable one. The demo run costs 943 against 449 for the genetic algorithm, best of 8 seeds. When the garage has plenty of free spots the two are equal, because the problem is easy and the baseline is already good. A genetic algorithm gives no guarantee of the optimum.
 
 ## Tests
 
-`python -m unittest -v` runs 12 tests. They check, among others, the numbers printed in the slides:
+`python -m unittest -v` runs 13 tests. They check, among others, the numbers printed in the slides:
 
 | Check | Expected |
 |-------|----------|
@@ -102,7 +104,7 @@ The genetic algorithm improves only slightly on first-come-first-served (for exa
 | S6 alpha-beta | value 5 with 5 of 8 leaves; the exercise tree with 6 of 9 |
 | S7 worked example | selection 1001, 1100, 0110, 1001; one-point crossover 1000, 1101; bit flip 1010; average fitness 82.5 → 93.5 |
 
-They also verify that every algorithm returns a legal path to a suitable spot for every driver type, that A* and the abstraction match the UCS optimum, that a full garage returns no solution, and that the genetic algorithm never uses a spot twice.
+They also verify that every algorithm returns a legal path to a suitable spot for every driver type, that A* and the abstraction match the UCS optimum, that a full garage returns no solution, that the genetic algorithm never uses a spot twice, and that it beats first-come-first-served on a full garage.
 
 ## Assumptions and simplifications
 
@@ -115,7 +117,7 @@ They also verify that every algorithm returns a legal path to a suitable spot fo
 ## Project layout
 
 ```
-smart-parking/
+Smart-Parking-AI/
 ├── parking/        # problem formulation, search, agents, games, genetic, traffic
 ├── web/            # single-page front end (HTML canvas)
 ├── tests/          # unit tests
