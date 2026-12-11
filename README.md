@@ -4,6 +4,18 @@ An interactive two-floor smart garage that finds the best parking spot for every
 
 Pure Python 3 standard library on the back end and a plain HTML canvas on the front end. There is nothing to install.
 
+## Team (7 members)
+
+| # | Member | Role |
+|---|--------|------|
+| 1 | Abdallah Mohammed Elsayed Elkorashy | Team lead: integration, repo, final report |
+| 2 | Muhammed Saleh Fetouh Elsayad | Problem formulation and garage model (grid, states, PEAS) |
+| 3 | Omar Elbakry Yehia Elbakry | Uninformed search (BFS, UCS) |
+| 4 | Omar Abdelaziem Mohammed Soliman | Informed search (Greedy, A*) and the heuristic |
+| 5 | Mazen Nabil Mohammed Elrasi | Simulation and visualization (animation, live metrics panel) |
+| 6 | Eslam Gamal Elbana | Live re-routing and multi-car coordination |
+| 7 | Ziad Amir Mohammed Reda | Metrics, comparison plots and the GA layer |
+
 Quick start
 
 Requires Python 3.9 or newer (tested on 3.13).
