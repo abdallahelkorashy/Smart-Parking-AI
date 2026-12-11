@@ -6,7 +6,8 @@ on:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    # 3.9 is not offered on the newest runner image, so pin an image that has both 3.9 and 3.13.
+    runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
