@@ -25,7 +25,7 @@ canvas{border-radius:14px;border:1px solid #3a465c;box-shadow:0 10px 30px rgba(0
 button,select{transition:.15s}button:hover{transform:translateY(-1px);border-color:var(--acc)}
 button.on{background:linear-gradient(90deg,#134e4a,#312e81);color:#fff}
 tr.pick:hover{background:rgba(45,212,191,.08)}
-.hint{direction:rtl;text-align:right;background:rgba(45,212,191,.09);border-right:3px solid var(--acc);border-radius:8px;padding:10px 12px;margin-bottom:12px;color:var(--text)}
+.hint{direction:ltr;text-align:left;background:rgba(45,212,191,.09);border-left:3px solid var(--acc);border-radius:8px;padding:10px 12px;margin-bottom:12px;color:var(--text)}
 .bar{height:6px;border-radius:4px;background:linear-gradient(90deg,#2dd4bf,#a78bfa);margin-top:3px}
 </style></head><body>
 <header><div><h1>Smart <span>Parking</span></h1><div class="dim">CS313 Artificial Intelligence · search, agents, games and evolution in one garage</div></div><div class="stats" id="stats"></div></header>
@@ -41,7 +41,7 @@ tr.pick:hover{background:rgba(45,212,191,.08)}
 </section>
 <section class="card">
   <div class="row" id="tabs"></div>
-  <div id="hint" class="hint">اختار تاب من فوق وابدأ العرض.</div>
+  <div id="hint" class="hint">Choose a tab above to start the demo.</div>
   <div id="out" class="dim">Choose a tab.</div>
 </section>
 </main>
@@ -134,19 +134,19 @@ function selectable(fn){const rs=[...$("out").querySelectorAll("tr.pick")];rs.fo
 const tabs={
  "Search (S3-S5)":async()=>{
   const d=await api("search",world()),names=Object.keys(d.results);
-  $("out").innerHTML="<p>Click an algorithm to watch it. Blue = states taken out.</p><p id=\"status\" class=\"hint\">دوس على اسم أي خوارزمية في الجدول.</p>"+table(["Algorithm","Cost","Steps","Taken out","Max frontier"],
+  $("out").innerHTML="<p>Click an algorithm to watch it. Blue = states taken out.</p><p id=\"status\" class=\"hint\">Click any algorithm name in the table.</p>"+table(["Algorithm","Cost","Steps","Taken out","Max frontier"],
    names.map((n,i)=>{const r=d.results[n];return tr([n,r.cost,r.path&&r.path.length-1,r.taken,r.memory],i)}))
    +`<p>Abstraction (UCS on decision points only): cost <b>${d.abstract.cost??"-"}</b>, taken out <b>${d.abstract.taken}</b>.</p>
-   <div class="hint"><b>إزاي تقرا الجدول:</b><br>• <b>Cost</b>: تكلفة الطريق (الأقل أحسن).<br>• <b>Steps</b>: عدد الحركات.<br>• <b>Taken out</b>: عدد الأماكن اللي الخوارزمية فحصتها قبل ما تلاقي الركنة (الأقل أسرع).<br>• <b>Max frontier</b>: أكبر عدد أماكن كانت مستنية دورها (ده الذاكرة).<br>• <b>Abstraction</b>: نفس المسألة بنقط القرار بس، فبتفحص أقل.</div>`;
+   <div class="hint"><b>How to read the table:</b><br>&bull; <b>Cost</b>: cost of the path (lower is better).<br>&bull; <b>Steps</b>: number of moves.<br>&bull; <b>Taken out</b>: states the algorithm examined before it found the spot (fewer is faster).<br>&bull; <b>Max frontier</b>: the most states waiting at once (this is the memory it used).<br>&bull; <b>Abstraction</b>: the same problem using decision points only, so it examines fewer states.</div>`;
   selectable(i=>{const r=d.results[names[i]],seen=new Set(),speed=Math.max(1,Math.ceil(r.explored.length/150)),
    look=Math.ceil(r.explored.length/speed),pathLen=r.path?r.path.length:0;
    animate(look+pathLen*4+1,t=>{
     if(t<look){r.explored.slice(t*speed,(t+1)*speed).forEach(s=>seen.add(key(s)));
       overlay={seen,cars:[[entrance,"#facc15","car"]]};
-      $("status").innerHTML=`🔍 <b>${names[i]}</b> بيفحص الجراج: ${Math.min((t+1)*speed,r.explored.length)} من ${r.explored.length} state (الأزرق). العربية مستنية عند المدخل.`}
+      $("status").innerHTML=`🔍 <b>${names[i]}</b> is searching the garage: ${Math.min((t+1)*speed,r.explored.length)} of ${r.explored.length} states (blue). The car is waiting at the entrance.`}
     else{const k=Math.min(Math.floor((t-look)/4),pathLen-1);
       overlay={seen,path:r.path,cars:[[r.path[k],"#facc15","car"]]};
-      $("status").innerHTML=`🚗 العربية بتمشي الطريق اللي لقاه <b>${names[i]}</b>. تكلفته ${r.cost}.`}},60)});
+      $("status").innerHTML=`🚗 The car is driving the path <b>${names[i]}</b> found. Its cost is ${r.cost}.`}},60)});
  },
  "Best spot":async function best(from){
   const d=await api("best",{...world(),start:from});if(!d.options.length){$("out").textContent="No suitable spot is reachable.";return}
@@ -166,7 +166,7 @@ const tabs={
  "Genetic (S7)":async()=>{
   $("out").textContent="Evolving...";const d=await api("genetic",world()),h=d.history,max=Math.max(...h),min=Math.min(...h);
   const pts=h.map((v,i)=>`${i/(h.length-1)*300},${95-(v-min)/(max-min||1)*90}`).join(" ");
-  $("out").innerHTML=`<p>12 arriving cars assigned together. Total cost (lower is better):</p><p>First come, first served: <b>${d.baseline_cost}</b><br>Genetic algorithm: <b>${d.cost}</b></p><svg viewBox="0 0 300 100" style="width:100%"><polyline fill="none" stroke="#2dd4bf" stroke-width="2" points="${pts}"/></svg><div class="dim">best cost per generation</div>`+table(["Car","Driver","Spot"],d.best.map((s,i)=>tr([i+1,d.drivers[i],key(s)])));
+  $("out").innerHTML=`<p>12 arriving cars and exactly 12 free spots. Total cost (lower is better), genetic algorithm best of ${d.runs} runs:</p><p>First come, first served: <b>${d.baseline_cost}</b><br>Genetic algorithm: <b>${d.cost}</b></p><svg viewBox="0 0 300 100" style="width:100%"><polyline fill="none" stroke="#2dd4bf" stroke-width="2" points="${pts}"/></svg><div class="dim">best cost per generation</div>`+table(["Car","Driver","Spot"],d.best.map((s,i)=>tr([i+1,d.drivers[i],key(s)])));
   $("out").insertAdjacentHTML("beforeend","<p>If the garage was too full, some parked cars left to make room for the group.</p>");
   stop();occ=new Set(d.occupied.map(key));overlay={mark:new Set(d.best.map(key))};draw();
  }};
@@ -201,12 +201,15 @@ tabs["Slides lab"]=async()=>{
    <h3>S7 · worked example f(x) = 20x − x²</h3><p>Parents (roulette): ${g.parents.join(", ")}</p>${table(["Child","x","f(x)"],g.children.map(c=>tr(c)))}
    <p>Average fitness ${g.avg_before} → <b>${g.avg_after}</b>. Best ${g.best_before} → <b>${g.best_after}</b>.</p>`;
 };
-const HINTS={"Slides lab":"نفس جداول وأرقام السلايدات بتتحسب بالكود: دليل إن التطبيق مطابق للمادة.","Race":"سباق لأبعد ركنة فاضية: قارن التكلفة وعدد الـ taken out.",
-"Live traffic":"بيئة multi-agent و dynamic: عربيات داخلة وخارجة، واللي ركنته تتاخد يعيد التخطيط.","Search (S3-S5)":"دوس على اسم الخوارزمية: الأزرق هو اللي اتفحص، وبعدها العربية تمشي الطريق.",
-"Best spot":"العربية رايحة لأحسن ركنة. غير حاجة في الخريطة وهي ماشية وشوف إعادة التخطيط.",
-"Agents (S2)":"الخمس agents على نفس المواقف. الـ score الأقل أحسن.",
-"Duel (S6)":"الصفرا MAX والبمبي MIN بيتنافسوا على الركن المحددة بالأصفر.",
-"Genetic (S7)":"توزيع 12 عربية مرة واحدة. المنحنى هو أحسن تكلفة في كل جيل."};
+const HINTS={
+"Slides lab":"The slide tables and numbers are recomputed by the code: proof the app matches the course.",
+"Race":"A race to the farthest free spot: compare the cost and the states taken out.",
+"Live traffic":"A multi-agent, dynamic environment: cars come and go, and a car whose spot is taken re-plans.",
+"Search (S3-S5)":"Click an algorithm name: blue is what it examined, then the car drives the path.",
+"Best spot":"The car heads for the best spot. Change something on the map while it drives and watch it re-plan.",
+"Agents (S2)":"The five agents on the same situations. Lower score is better.",
+"Duel (S6)":"Yellow is MAX and pink is MIN competing for the spot marked in yellow.",
+"Genetic (S7)":"Assigning 12 cars at once in a garage with 12 free spots. The curve is the best cost in each generation."};
 Object.entries(tabs).forEach(([n,f])=>{const b=document.createElement("button");b.textContent=n;b.onclick=async()=>{$("hint").textContent=HINTS[n];[...$("tabs").children].forEach(q=>q.classList.remove("on"));b.classList.add("on");stop();draw();try{await f()}catch(e){$("out").textContent="Error: "+e.message}};$("tabs").appendChild(b)});
 let demo=0;
 const auto=document.createElement("button");auto.textContent="▶ Auto demo";auto.className="go";$("tabs").appendChild(auto);
