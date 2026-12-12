@@ -163,3 +163,5 @@ Smart-Parking-AI/
 ```
 
 The course slides are not included in this repository. `docs/` holds the slides we made for our own project discussion.
+
+The slides we presented are attached to the [v1.0 release](https://github.com/abdallahelkorashy/Smart-Parking-AI/releases/tag/v1.0): `1-Smart-Parking-AI-slides.pptx` and `2-Smart-Parking-AI-slides.pdf`.
