@@ -60,37 +60,37 @@ Each member should be able to open their file and explain one function. Learn yo
 - **Say:** "Every tab is one POST to `/api/<tab>`. The handler looks the tab up in `ROUTES`, calls the same function the tests call, and returns JSON that the page draws. `make_results.py` regenerates the numbers in the README from those same functions, so the slides, the README and the app cannot disagree."
 - **Be ready for:** "How does the page talk to Python?" It does not: the browser posts JSON to the server, the server returns JSON, and the canvas draws it.
 
-## 2. Muhammed Saleh Fetouh Elsayad, problem formulation and garage model
+## 2. Eslam Gamal Elbana, problem formulation and garage model
 
 - **Point at:** `parking/garage.py`: `LAYOUT`, `Garage.neighbours`, `Garage.step_cost`, `ParkingProblem.actions / result / is_goal / action_cost`, and `parking/problem.py` (`Problem`, the five parts).
 - **Say:** "The five parts of the problem are the class: initial state is the entrance, actions come from the neighbours, the transition model is the neighbour cell or the other floor on a ramp, the goal test is a free spot of the right type, and the cost is 1, 3 or 5. Cars may not drive through a spot, only into the goal spot, and that rule is `can_enter`."
 - **Be ready for:** "Why does the ramp cost 5?" It is our own choice: a ramp is slower than a lane. The README lists it as an assumption.
 
-## 3. Omar Elbakry Yehia Elbakry, uninformed search
+## 3. Omar Abdelaziem Mohammed Soliman, uninformed search
 
 - **Point at:** `parking/search.py`: `bfs`, `dfs`, `dls`, `ids`, and the `Result` object they all return (`path`, `cost`, `explored`, `max_frontier`).
 - **Say:** "BFS uses a queue and counts steps, not cost, so on a garage where the short route is also the congested one it can come back more expensive. UCS uses a priority queue on `g` and is optimal. DFS and IDS are there to show the trade-off: on our measured garage IDS takes out 2202 states where UCS takes out 104, and DFS returns a path of cost 70 where the optimum is 30."
 - **Be ready for:** "Why do your IDS and DLS skip states?" Otherwise a garage this size grows exponentially. It is a deviation from the textbook, and the README says so.
 
-## 4. Omar Abdelaziem Mohammed Soliman, informed search and the heuristic
+## 4. Omar Elbakry Yehia Elbakry , informed search and the heuristic
 
 - **Point at:** `parking/search.py`: `_best_first`, `greedy`, `astar`, and `parking/garage.py`: `h`. Also `parking/abstraction.py`.
 - **Say:** "One loop, three orders: UCS orders by `g`, Greedy by `h`, A* by `g + h`. Our `h` is Manhattan to the nearest suitable spot plus 5 per floor, and it ignores walls and congestion, so it is admissible: it never overestimates, and A* is optimal. Greedy is faster and not optimal: on the course map it returns 10 km against 5."
 - **Be ready for:** "What if your heuristic were too big?" The Slides lab shows it: with `h(D) = 9`, A* returns 9 km instead of 5, and a test checks that number.
 
-## 5. Mazen Nabil Mohammed Elrasi, simulation and visualization
+## 5. Muhammed Saleh Fetouh Elsayad, simulation and visualization
 
 - **Point at:** `web/index.html`: `draw()`, `animate()`, the `tabs` object, and `parking/traffic.py`: `simulate` (the frames it returns).
 - **Say:** "Every algorithm returns the list of states it took out and the path it found. `draw()` paints the taken-out states blue and the path as a dashed line, and `animate()` steps through them so you can watch the search. The live traffic tab plays one frame per tick: car positions, occupancy, parked, left and re-plans."
 - **Be ready for:** "How long does an animation take?" It is fixed steps at about 60 ms, so the number of states does not make the demo longer.
 
-## 6. Eslam Gamal Elbana, live re-routing and multi-car coordination
+## 6. Ziad Amir Mohammed Reda, live re-routing and multi-car coordination
 
 - **Point at:** `parking/traffic.py`: `simulate` (the target check and the two-tick wait), `parking/agents.py`: `GoalBasedAgent.act`, and the click handler in `web/index.html` that re-plans mid-drive.
 - **Say:** "A spot belongs to whoever arrives first, so before each move the car checks whether its target is still free and re-plans if it is not. If another car is in the next cell it waits two ticks and then squeezes past, which is a simplification that stops two cars deadlocking. The goal-based agent re-plans every single step, so it never drives on an old plan."
 - **Be ready for:** "What happens if the map changes while the car drives?" The page calls the same endpoint again from the car's current position; the Best spot tab shows "Re-planned from the current position".
 
-## 7. Ziad Amir Mohammed Reda, metrics, comparison plots and the GA layer
+## 7. Mazen Nabil Mohammed Elrasi, metrics, comparison plots and the GA layer
 
 - **Point at:** `parking/genetic.py`: `Assignment`, `crossover`, `mutate`, `evolve`; `parking/agents.py`: `run_episode` and `compare`; `make_results.py`.
 - **Say:** "The performance measure is drive cost plus twice the walking distance, and 200 if the car never parks; every agent runs on the same 500 worlds. The genetic algorithm assigns twelve cars to twelve spots: the chromosome is one spot per car, crossover is uniform with a repair so no spot repeats, and the best of eight seeds costs 449 against 943 for first come, first served."
