@@ -68,12 +68,12 @@ The heuristic ignores walls and congestion. That makes it a relaxed problem, so 
 | # | Member | Role |
 |---|--------|------|
 | 1 | Abdallah Mohammed Elsayed Elkorashy | Team lead: integration, repo, final report |
-| 2 | Muhammed Saleh Fetouh Elsayad | Problem formulation and garage model (grid, states, PEAS) |
-| 3 | Omar Elbakry Yehia Elbakry | Uninformed search (BFS, UCS) |
-| 4 | Omar Abdelaziem Mohammed Soliman | Informed search (Greedy, A*) and the heuristic |
-| 5 | Mazen Nabil Mohammed Elrasi | Simulation and visualization (animation, live metrics panel) |
-| 6 | Eslam Gamal Elbana | Live re-routing and multi-car coordination |
-| 7 | Ziad Amir Mohammed Reda | Metrics, comparison plots and the GA layer |
+| 2 | Eslam Gamal Elbana | Problem formulation and garage model (grid, states, PEAS) |
+| 3 | Omar Abdelaziem Mohammed Soliman | Uninformed search (BFS, UCS) |
+| 4 | Omar Elbakry Yehia Elbakry | Informed search (Greedy, A*) and the heuristic |
+| 5 | Muhammed Saleh Fetouh Elsayad | Simulation and visualization (animation, live metrics panel) |
+| 6 | Ziad Amir Mohammed Reda | Live re-routing and multi-car coordination |
+| 7 | Mazen Nabil Mohammed Elrasi | Metrics, comparison plots and the GA layer |
 
 ## 8. Out of scope
 
