@@ -9,13 +9,12 @@ The garage has several entrances (X) and several exits (O), on the four corners 
 each floor: a real garage is not a single door. A car may start at any entrance, so
 the problem has several start states and the search seeds its frontier with all of them.
 
-The ramp R is a real vertical transition, not a copy of the same cell one floor up: a
-car that takes it comes out at the opposite end of the ramp row on the other floor, so
-changing floor costs 5 and moves the car across the floor as well. The lift L carries
-people, not cars: it is walkable and counts for walking distance, but a car may not
-drive into it.
+The ramp R connects the ramp cell of one floor to the ramp cell of the floor above:
+same row, same column, and the move costs 5, so changing floor is a cost the search
+weighs like any other and nothing else about the car's position changes. The lift L
+carries people, not cars: it is walkable and counts for walking distance, but a car may
+not drive into it.
 """
-import math
 
 from .problem import Problem
 
@@ -34,8 +33,8 @@ LAYOUT = [
      "L...........L.....",
      ".PPP.PPP.PPP.PPP..",
      "O................X"],
-    # Floor 1 is the mirror image of floor 0: a car that comes up the ramp meets a gate
-    # straight ahead instead of driving the length of the floor to find one.
+    # Floor 1 mirrors floor 0, so the gates are not stacked on the same side of the
+    # building: a car that changes floor meets an entrance where it met an exit.
     ["O................X",
      ".PPP.PPP.PPP.PPP..",
      ".PPP.PPP.PPP.PPP..",
@@ -80,12 +79,12 @@ class Garage:
         return [s for s in self.find(DRIVERS[driver]) if s not in self.occupied]
 
     def ramp_arrival(self, s, df):
-        """Where a car comes out after taking the ramp from s: the same row, on the
-        other floor, at the opposite column. None when there is no such floor."""
+        """Where a car comes out after taking the ramp from s: the same row and column,
+        on the other floor. None when there is no such floor."""
         f, r, c = s
         if not 0 <= f + df < len(self.layout):
             return None
-        return (f + df, r, len(self.layout[f + df][r]) - 1 - c)
+        return (f + df, r, c)
 
     def ramp_links(self):
         """Every legal ramp move as (entry, arrival), read from the current layout."""
@@ -142,7 +141,6 @@ class ParkingProblem(Problem):
         else:
             self.initial_states = [tuple(s) for s in garage.entrances]
         self.initial_state = self.initial_states[0]
-        self.ramps = garage.ramp_links()
         self.goals = set(garage.free_spots(driver))
         if goal is not None:
             self.goals &= {tuple(goal)}
@@ -179,20 +177,11 @@ class ParkingProblem(Problem):
     def h_to(self, state, target):
         """Admissible estimate from a state to one target cell.
 
-        On the same floor it is the Manhattan distance. On the other floor it is the
-        Manhattan distance to a ramp, plus the ramp's own cost, plus the Manhattan
-        distance from the cell the ramp comes out at. Before the ramp crossed the
-        floor, `RAMP_COST * |floor difference|` was enough; now that a ramp move also
-        moves the car to the opposite end of the ramp row, that older estimate could
-        overestimate and break A*'s optimality.
+        Manhattan across the floor plus the ramp's own cost for every floor change. The
+        ramp comes out at the same row and column one floor up, so the horizontal part
+        of the trip is the same on either floor: the estimate is a real path with the
+        walls and the congestion taken out, which is why it never overestimates.
         """
         f, r, c = state
         gf, gr, gc = target
-        if gf == f:
-            return abs(r - gr) + abs(c - gc)
-        best = math.inf
-        for (sf, sr, sc), (af, ar, ac) in self.ramps:
-            if sf == f:
-                best = min(best, abs(r - sr) + abs(c - sc) + RAMP_COST
-                           + abs(ar - gr) + abs(ac - gc))
-        return best if best < math.inf else 0
+        return abs(r - gr) + abs(c - gc) + RAMP_COST * abs(gf - f)

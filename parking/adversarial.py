@@ -71,6 +71,23 @@ class ParkingDuel:
         return round(best(s[0]) - best(s[1]), 3)
 
 
+def rival_start(garage, me, spots):
+    """The gate the rival drives in through: a different one from ours, and the one
+    nearest the spots being fought over, so both cars enter the garage through a real
+    entrance and the race is still a race."""
+    me = tuple(me)
+    gates = [e for e in garage.entrances if e != me]
+    if not gates:
+        raise ValueError("the duel needs two different entrances")
+    spots = [tuple(s) for s in spots] or [me]
+
+    def reach(gate):
+        return min(abs(gate[1] - s[1]) + abs(gate[2] - s[2]) + 5 * abs(gate[0] - s[0])
+                   for s in spots)
+
+    return min(gates, key=lambda e: (reach(e), e))
+
+
 def search_game(game, depth=math.inf, prune=True, state=None, maximizing=True):
     """Returns value, best action, and how many leaves were looked at."""
     leaves = 0

@@ -9,16 +9,13 @@ class DecisionProblem(Problem):
         self.base, self.initial_state = base, base.initial_state
         # every entrance is a decision point too: the search starts at all of them
         self.initial_states = base.starts()
-        # so is every cell a ramp comes out at: the car lands somewhere it has never
-        # been, so which way it goes next is a decision, not a corridor to follow
-        self.arrivals = {a for _, a in getattr(base, "ramps", [])}
         self._cache = {}
 
     def _neighbours(self, s):
         return [(a, self.base.result(s, a)) for a in self.base.actions(s)]
 
     def is_node(self, s):
-        return (s in self.initial_states or s in self.arrivals or self.base.is_goal(s)
+        return (s in self.initial_states or self.base.is_goal(s)
                 or len(self._neighbours(s)) != 2)
 
     def actions(self, state):

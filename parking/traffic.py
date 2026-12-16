@@ -22,8 +22,9 @@ from .search import astar
 class ExitProblem(ParkingProblem):
     """Same garage, new goal: drive out through the nearest exit gate.
 
-    `h` is inherited: the goal is a cell like any other, so the ramp-aware estimate of
-    ParkingProblem is what keeps the exit path shortest, ramp included."""
+    `h` is inherited: the goal is a cell like any other, so the estimate of
+    ParkingProblem, which charges the ramp and the floor change, keeps the exit path
+    shortest."""
 
     def __init__(self, garage, start):
         super().__init__(garage, start=start)
