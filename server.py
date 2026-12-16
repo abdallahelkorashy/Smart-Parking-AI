@@ -9,7 +9,7 @@ from functools import partial
 from pathlib import Path
 
 from parking.abstraction import DecisionProblem
-from parking.adversarial import ParkingDuel, play
+from parking.adversarial import ParkingDuel, play, rival_start
 from parking.agents import UtilityBasedAgent, compare
 from parking.garage import Garage, ParkingProblem, LAYOUT
 from parking.genetic import Assignment, evolve_best
@@ -114,10 +114,11 @@ def warm_agents():
 def api_duel(data):
     g = world(data)
     driver = data.get("driver", "regular")
-    me, rival = g.entrance, (0, 6, 13)
     free = g.free_spots(driver)
     walk = g.walk_distances()
     contested = sorted((s for s in free if s[0] == 0), key=lambda s: walk[s])[:3]
+    me = g.entrance
+    rival = rival_start(g, me, contested)
     out = play(ParkingDuel(g, me, rival, contested, driver), depth=int(data.get("depth", 6)))
     out["contested"] = contested
     return out
