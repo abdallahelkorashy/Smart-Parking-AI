@@ -12,7 +12,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from parking.abstraction import DecisionProblem
-from parking.adversarial import TreeGame, ParkingDuel, search_game, play
+from parking.adversarial import TreeGame, ParkingDuel, search_game, play, rival_start
 from parking.agents import compare
 from parking.garage import Garage, ParkingProblem, DRIVERS, SPOTS
 from parking.genetic import roulette, one_point, bit_flip, Assignment, evolve, evolve_best
@@ -88,8 +88,24 @@ class Parking(unittest.TestCase):
 
     def test_duel(self):
         g = Garage()
-        out = play(ParkingDuel(g, g.entrance, (0, 6, 13), [(0, 4, 3), (0, 5, 3)]), depth=4)
+        spots = [(0, 4, 3), (0, 5, 3)]
+        out = play(ParkingDuel(g, g.entrance, rival_start(g, g.entrance, spots), spots), depth=4)
         self.assertLessEqual(out["alphabeta_leaves"], out["minimax_leaves"])
+
+    def test_the_duel_starts_at_two_different_entrances(self):
+        """Both cars drive in through a gate, and not the same one: the rival used to
+        appear in the middle of the floor."""
+        g = Garage()
+        spots = [(0, 4, 3), (0, 5, 3)]
+        me, rival = g.entrance, rival_start(g, g.entrance, spots)
+        self.assertIn(me, g.entrances)
+        self.assertIn(rival, g.entrances)
+        self.assertNotEqual(me, rival)
+        duel = ParkingDuel(g, me, rival, spots)
+        self.assertIn(duel.start[0], g.entrances)                  # ours is a gate
+        self.assertIn(duel.start[1], g.entrances)                  # so is the rival's
+        self.assertNotEqual(duel.start[0], duel.start[1])
+        self.assertNotIn(rival, duel.actions(duel.start))          # never on our cell
 
     def test_lab_matches_slides(self):
         t = trace_best_first(SLIDE_MAP, "A*")
@@ -186,23 +202,23 @@ class Gates(unittest.TestCase):
 
 
 class Ramp(unittest.TestCase):
-    """The ramp is a real vertical transition: it moves the car across the floor."""
+    """The ramp joins the R cell of one floor to the R cell of the floor above."""
 
-    def test_ramp_arrives_at_the_opposite_end(self):
+    def test_ramp_arrives_on_the_same_cell_one_floor_up(self):
         g = Garage()
         links = g.ramp_links()
         self.assertTrue(links)
         for start, arrival in links:
             self.assertNotEqual(start[0], arrival[0])                  # it changes floor
-            self.assertEqual(start[1], arrival[1])                     # same row
-            self.assertEqual(arrival[2], len(g.layout[arrival[0]][arrival[1]]) - 1 - start[2])
-            self.assertNotEqual(arrival[2], start[2])                  # the opposite end
-            self.assertNotIn(g.cell(arrival), SPOTS + "#L")            # it lands on a lane
+            self.assertEqual(start[1:], arrival[1:])                   # same row and column
+            self.assertEqual(g.cell(arrival), "R")                     # the ramp cell above
             self.assertEqual(g.step_cost(start, arrival), 5)           # and it costs 5
+        # every ramp has a way back down, so the two floors are connected both ways
+        self.assertEqual({(a, s) for s, a in links}, set(links))
 
     def test_ramp_cannot_drop_a_car_somewhere_it_could_not_reach(self):
-        """Every arrival point is a lane the car could have driven to on that floor, so
-        the ramp is a cost, not a way through a wall into a sealed pocket."""
+        """The car lands on the other floor's ramp cell, which sits on that floor's own
+        lane network: the ramp is a cost, not a way through a wall into a sealed pocket."""
         g = Garage()
         links = g.ramp_links()
         self.assertTrue(links)
@@ -211,6 +227,18 @@ class Ramp(unittest.TestCase):
             gate = next(e for e in g.exits if e[0] == arrival[0])
             self.assertIn(arrival, lane_network(g, gate))              # reachable from a gate
             self.assertFalse(g.cell(arrival) in SPOTS + "#L")
+
+    def test_a_round_trip_returns_to_the_start(self):
+        """Up and back down lands on the cell the car left, for 10 in total."""
+        g = Garage()
+        p = ParkingProblem(g, "regular")
+        for start, arrival in g.ramp_links():
+            up, back = ("RampUp", "RampDown") if arrival[0] > start[0] else ("RampDown", "RampUp")
+            self.assertIn(up, p.actions(start))
+            self.assertIn(back, p.actions(arrival))
+            self.assertEqual(p.result(arrival, back), start)
+            self.assertEqual(p.action_cost(start, up, arrival)
+                             + p.action_cost(arrival, back, start), 10)
 
     def test_the_lift_is_not_a_car_path(self):
         g = Garage()
