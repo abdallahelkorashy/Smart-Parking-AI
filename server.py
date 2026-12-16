@@ -29,8 +29,8 @@ def world(data):
 def api_init(data):
     g = Garage()
     spots = g.find("PHE")
-    return {"layout": LAYOUT, "entrance": g.entrance,
-            "occupied": random.sample(spots, int(len(spots) * 0.85))}
+    return {"layout": LAYOUT, "entrance": g.entrance, "entrances": g.entrances,
+            "exits": g.exits, "occupied": random.sample(spots, int(len(spots) * 0.85))}
 
 
 def api_search(data):
@@ -46,7 +46,8 @@ def api_search(data):
     for name, run in ALGORITHMS.items():
         r = run(p)
         results[name] = {"path": r.path, "cost": r.cost, "explored": r.explored[:3000],
-                         "taken": len(r.explored), "memory": r.max_frontier}
+                         "taken": len(r.explored), "memory": r.max_frontier,
+                         "start": r.start}
     r = ucs(DecisionProblem(p))
     abstract = {"cost": r.cost, "taken": len(r.explored), "path": r.path}
     return {"results": results, "abstract": abstract}
@@ -113,7 +114,7 @@ def warm_agents():
 def api_duel(data):
     g = world(data)
     driver = data.get("driver", "regular")
-    me, rival = g.entrance, (0, 6, 12)
+    me, rival = g.entrance, (0, 6, 13)
     free = g.free_spots(driver)
     walk = g.walk_distances()
     contested = sorted((s for s in free if s[0] == 0), key=lambda s: walk[s])[:3]
@@ -157,7 +158,19 @@ def api_genetic(data):
 
 
 def api_traffic(data):
-    return {"frames": simulate(world(data), seed=random.randrange(10**6))}
+    return {"frames": simulate(world(data), seed=random.randrange(10**6),
+                               reserve=bool(data.get("reserve", True)))}
+
+
+BENCHMARK_FILE = RESULTS / "benchmark.json"
+
+
+def api_benchmark(data):
+    """The committed benchmark over random garages (benchmark.py writes it)."""
+    try:
+        return json.loads(BENCHMARK_FILE.read_text())
+    except (OSError, ValueError) as e:
+        return {"error": f"run python benchmark.py first ({e})"}
 
 
 def api_lab(data):
@@ -168,7 +181,7 @@ def api_lab(data):
             "genetic": genetic_example(), "heuristics": heuristic_experiment(world(data))}
 
 
-ROUTES = {"/api/lab": api_lab, "/api/traffic": api_traffic,
+ROUTES = {"/api/lab": api_lab, "/api/traffic": api_traffic, "/api/benchmark": api_benchmark,
           "/api/init": api_init, "/api/search": api_search, "/api/best": api_best,
           "/api/agents": api_agents, "/api/duel": api_duel, "/api/genetic": api_genetic}
 
