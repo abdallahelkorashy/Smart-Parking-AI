@@ -12,13 +12,13 @@ algorithm examined before it stopped.
 
 | Algorithm | Cost | Steps | Taken out | Max frontier |
 |-----------|------|-------|-----------|--------------|
-| BFS | 13 | 13 | 191 | 24 |
+| BFS | 16 | 12 | 175 | 24 |
 | DFS | 54 | 48 | 76 | 27 |
-| IDS | 13 | 13 | 1798 | 14 |
-| UCS | 13 | 13 | 171 | 25 |
+| IDS | 16 | 12 | 1648 | 13 |
+| UCS | 13 | 13 | 169 | 23 |
 | Greedy | 14 | 14 | 18 | 10 |
 | A* | 13 | 13 | 34 | 18 |
-| UCS on decision points (abstraction) | 13 | 9 | 70 | - |
+| UCS on decision points (abstraction) | 13 | 9 | 67 | - |
 
 ## Agents on 500 worlds
 
@@ -28,8 +28,8 @@ trains on 500 separate worlds first. Lower score is better.
 
 | Agent | Parked | Drive | Walk | Average score |
 |-------|--------|-------|------|---------------|
-| Simple reflex | 35% | 13.1 | 6.7 | 138.6 |
-| Model-based | 83% | 14.1 | 6.4 | 55.5 |
+| Simple reflex | 32% | 10.8 | 6.6 | 144.1 |
+| Model-based | 87% | 14.1 | 6.6 | 50.1 |
 | Goal-based | 100% | 7.9 | 7.1 | 22.0 |
 | Utility-based | 100% | 10.5 | 4.6 | 20.0 |
 | Learning | 100% | 10.5 | 4.6 | 20.0 |
@@ -41,5 +41,5 @@ electric drivers. Total cost of the assignment, lower is better, best of 8 seeds
 
 | Assignment | Total cost |
 |------------|------------|
-| First come, first served | 920 |
-| Genetic algorithm | 438 |
+| First come, first served | 524 |
+| Genetic algorithm | 360 |

@@ -8,19 +8,19 @@
       "algorithm": "BFS",
       "runs": 100,
       "found": 100,
-      "median_cost": 10.0,
-      "median_steps": 10.0,
-      "mean_taken": 119.5,
-      "optimal": 95,
-      "wins": 95
+      "median_cost": 15.0,
+      "median_steps": 12.0,
+      "mean_taken": 140.0,
+      "optimal": 84,
+      "wins": 84
     },
     {
       "algorithm": "DFS",
       "runs": 100,
       "found": 100,
-      "median_cost": 104.0,
-      "median_steps": 91.5,
-      "mean_taken": 746.9,
+      "median_cost": 81.0,
+      "median_steps": 67.0,
+      "mean_taken": 733.5,
       "optimal": 0,
       "wins": 0
     },
@@ -28,19 +28,19 @@
       "algorithm": "IDS",
       "runs": 100,
       "found": 100,
-      "median_cost": 10.0,
-      "median_steps": 10.0,
-      "mean_taken": 805.0,
-      "optimal": 95,
-      "wins": 95
+      "median_cost": 15.0,
+      "median_steps": 12.0,
+      "mean_taken": 1651.8,
+      "optimal": 84,
+      "wins": 84
     },
     {
       "algorithm": "UCS",
       "runs": 100,
       "found": 100,
-      "median_cost": 10.0,
-      "median_steps": 10.0,
-      "mean_taken": 111.7,
+      "median_cost": 15.0,
+      "median_steps": 12.0,
+      "mean_taken": 142.7,
       "optimal": 100,
       "wins": 100
     },
@@ -48,19 +48,19 @@
       "algorithm": "Greedy",
       "runs": 100,
       "found": 100,
-      "median_cost": 10.0,
-      "median_steps": 10.0,
-      "mean_taken": 14.9,
-      "optimal": 79,
-      "wins": 79
+      "median_cost": 16.5,
+      "median_steps": 12.0,
+      "mean_taken": 19.5,
+      "optimal": 83,
+      "wins": 83
     },
     {
       "algorithm": "A*",
       "runs": 100,
       "found": 100,
-      "median_cost": 10.0,
-      "median_steps": 10.0,
-      "mean_taken": 19.2,
+      "median_cost": 15.0,
+      "median_steps": 12.0,
+      "mean_taken": 37.3,
       "optimal": 100,
       "wins": 100
     },
@@ -68,9 +68,9 @@
       "algorithm": "UCS on decision points",
       "runs": 100,
       "found": 100,
-      "median_cost": 10.0,
-      "median_steps": 9.0,
-      "mean_taken": 52.0,
+      "median_cost": 15.0,
+      "median_steps": 5.0,
+      "mean_taken": 58.1,
       "optimal": 100,
       "wins": 100
     }
@@ -78,20 +78,20 @@
   "traffic": {
     "reserve": {
       "garages": 30,
-      "parked": 36.3,
-      "left": 44.9,
+      "parked": 36.2,
+      "left": 45.0,
       "replans": 0,
-      "waits": 10.9,
+      "waits": 11.4,
       "drive": 8.4
     },
     "arrival": {
       "garages": 30,
-      "parked": 36.1,
-      "left": 45.1,
-      "replans": 8.2,
-      "waits": 13.1,
+      "parked": 36.0,
+      "left": 45.3,
+      "replans": 8.3,
+      "waits": 13.4,
       "drive": 8.5
     }
   },
-  "seconds": 9.7
+  "seconds": 8.3
 }

@@ -5,17 +5,17 @@
     "regular": [
       {
         "agent": "Simple reflex",
-        "parked": 35,
-        "drive": 13.1,
-        "walk": 6.7,
-        "score": 138.6
+        "parked": 32,
+        "drive": 10.8,
+        "walk": 6.6,
+        "score": 144.1
       },
       {
         "agent": "Model-based",
-        "parked": 83,
+        "parked": 87,
         "drive": 14.1,
-        "walk": 6.4,
-        "score": 55.5
+        "walk": 6.6,
+        "score": 50.1
       },
       {
         "agent": "Goal-based",
