@@ -1,0 +1,97 @@
+{
+  "seed": 2026,
+  "garages": 100,
+  "ticks": 150,
+  "driver": "regular",
+  "search": [
+    {
+      "algorithm": "BFS",
+      "runs": 100,
+      "found": 100,
+      "median_cost": 10.0,
+      "median_steps": 10.0,
+      "mean_taken": 119.5,
+      "optimal": 95,
+      "wins": 95
+    },
+    {
+      "algorithm": "DFS",
+      "runs": 100,
+      "found": 100,
+      "median_cost": 104.0,
+      "median_steps": 91.5,
+      "mean_taken": 746.9,
+      "optimal": 0,
+      "wins": 0
+    },
+    {
+      "algorithm": "IDS",
+      "runs": 100,
+      "found": 100,
+      "median_cost": 10.0,
+      "median_steps": 10.0,
+      "mean_taken": 805.0,
+      "optimal": 95,
+      "wins": 95
+    },
+    {
+      "algorithm": "UCS",
+      "runs": 100,
+      "found": 100,
+      "median_cost": 10.0,
+      "median_steps": 10.0,
+      "mean_taken": 111.7,
+      "optimal": 100,
+      "wins": 100
+    },
+    {
+      "algorithm": "Greedy",
+      "runs": 100,
+      "found": 100,
+      "median_cost": 10.0,
+      "median_steps": 10.0,
+      "mean_taken": 14.9,
+      "optimal": 79,
+      "wins": 79
+    },
+    {
+      "algorithm": "A*",
+      "runs": 100,
+      "found": 100,
+      "median_cost": 10.0,
+      "median_steps": 10.0,
+      "mean_taken": 19.2,
+      "optimal": 100,
+      "wins": 100
+    },
+    {
+      "algorithm": "UCS on decision points",
+      "runs": 100,
+      "found": 100,
+      "median_cost": 10.0,
+      "median_steps": 9.0,
+      "mean_taken": 52.0,
+      "optimal": 100,
+      "wins": 100
+    }
+  ],
+  "traffic": {
+    "reserve": {
+      "garages": 30,
+      "parked": 36.3,
+      "left": 44.9,
+      "replans": 0,
+      "waits": 10.9,
+      "drive": 8.4
+    },
+    "arrival": {
+      "garages": 30,
+      "parked": 36.1,
+      "left": 45.1,
+      "replans": 8.2,
+      "waits": 13.1,
+      "drive": 8.5
+    }
+  },
+  "seconds": 9.7
+}

@@ -5,38 +5,38 @@
     "regular": [
       {
         "agent": "Simple reflex",
-        "parked": 27,
-        "drive": 7.0,
-        "walk": 6.5,
-        "score": 151.7
+        "parked": 35,
+        "drive": 13.1,
+        "walk": 6.7,
+        "score": 138.6
       },
       {
         "agent": "Model-based",
-        "parked": 66,
-        "drive": 9.0,
-        "walk": 8.0,
-        "score": 84.5
+        "parked": 83,
+        "drive": 14.1,
+        "walk": 6.4,
+        "score": 55.5
       },
       {
         "agent": "Goal-based",
-        "parked": 96,
-        "drive": 7.8,
-        "walk": 8.3,
-        "score": 31.1
+        "parked": 100,
+        "drive": 7.9,
+        "walk": 7.1,
+        "score": 22.0
       },
       {
         "agent": "Utility-based",
-        "parked": 92,
-        "drive": 8.5,
-        "walk": 6.9,
-        "score": 37.2
+        "parked": 100,
+        "drive": 10.5,
+        "walk": 4.6,
+        "score": 20.0
       },
       {
         "agent": "Learning",
-        "parked": 93,
-        "drive": 8.5,
-        "walk": 7.0,
-        "score": 35.6
+        "parked": 100,
+        "drive": 10.5,
+        "walk": 4.6,
+        "score": 20.0
       }
     ]
   }
