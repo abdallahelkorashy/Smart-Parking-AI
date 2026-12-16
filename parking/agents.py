@@ -37,7 +37,8 @@ class Agent:
                 return n
 
     def lanes(self, garage, pos):
-        return [n for _, n in garage.neighbours(pos) if garage.cell(n) not in SPOTS + "#"]
+        """Cells a car may drive into: not a spot, not a wall, and not the people lift."""
+        return [n for _, n in garage.neighbours(pos) if garage.cell(n) not in SPOTS + "#L"]
 
 
 class SimpleReflexAgent(Agent):
@@ -45,7 +46,11 @@ class SimpleReflexAgent(Agent):
     name = "Simple reflex"
 
     def act(self, garage, pos):
-        return self.adjacent_spot(garage, pos) or self.rng.choice(self.lanes(garage, pos))
+        spot = self.adjacent_spot(garage, pos)
+        lanes = self.lanes(garage, pos)
+        if spot:
+            return spot
+        return self.rng.choice(lanes) if lanes else pos       # a dead end: stay put
 
 
 class ModelBasedAgent(Agent):
@@ -61,6 +66,8 @@ class ModelBasedAgent(Agent):
         if spot:
             return spot
         lanes = self.lanes(garage, pos)
+        if not lanes:
+            return pos                                        # a dead end: stay put
         least = min(self.visits.get(n, 0) for n in lanes)
         return self.rng.choice([n for n in lanes if self.visits.get(n, 0) == least])
 

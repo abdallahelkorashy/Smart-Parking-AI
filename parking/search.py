@@ -8,6 +8,7 @@ from dataclasses import dataclass, field
 class Result:
     path: list = None                 # None means no solution
     cost: float = None
+    start: tuple = None               # the entrance the path begins at
     explored: list = field(default_factory=list)   # states taken out, in order
     max_frontier: int = 0
 
@@ -18,14 +19,15 @@ class Result:
 
 def bfs(problem):
     """S4: first in, first out. Goal test when a node is taken out, as in the slides."""
-    start = problem.initial_state
-    frontier, reached, out = deque([(start, [start], 0)]), {start}, Result()
+    starts = problem.starts()                    # one per entrance
+    frontier = deque((s, [s], 0) for s in starts)
+    reached, out = set(starts), Result()
     while frontier:
         out.max_frontier = max(out.max_frontier, len(frontier))
         state, path, cost = frontier.popleft()
         out.explored.append(state)
         if problem.is_goal(state):
-            out.path, out.cost = path, cost
+            out.path, out.cost, out.start = path, cost, path[0]
             break
         for a in problem.actions(state):
             child = problem.result(state, a)
@@ -37,9 +39,10 @@ def bfs(problem):
 
 def _best_first(problem, priority, cheaper):
     """One loop, three orders (S5): UCS = g, Greedy = h, A* = g + h."""
-    start = problem.initial_state
-    frontier = [(priority(0, start), start, 0, [start])]
-    reached, out = {start: 0}, Result()
+    starts = problem.starts()                    # one per entrance
+    frontier = [(priority(0, s), s, 0, [s]) for s in starts]
+    heapq.heapify(frontier)
+    reached, out = {s: 0 for s in starts}, Result()
     while frontier:
         out.max_frontier = max(out.max_frontier, len(frontier))
         _, state, g, path = heapq.heappop(frontier)
@@ -47,7 +50,7 @@ def _best_first(problem, priority, cheaper):
             continue                          # an outdated, more expensive copy
         out.explored.append(state)
         if problem.is_goal(state):
-            out.path, out.cost = path, g
+            out.path, out.cost, out.start = path, g, path[0]
             break
         for a in problem.actions(state):
             child = problem.result(state, a)
@@ -72,14 +75,14 @@ def astar(problem):
 
 def dfs(problem, max_nodes=100_000):
     """S4: LIFO stack, only a current-path check. max_nodes is a safety stop."""
-    start = problem.initial_state
-    stack, out = [(start, [start], 0)], Result()
+    starts = problem.starts()
+    stack, out = [(s, [s], 0) for s in reversed(starts)], Result()
     while stack and len(out.explored) < max_nodes:
         out.max_frontier = max(out.max_frontier, len(stack))
         state, path, cost = stack.pop()
         out.explored.append(state)
         if problem.is_goal(state):
-            out.path, out.cost = path, cost
+            out.path, out.cost, out.start = path, cost, path[0]
             break
         for a in reversed(problem.actions(state)):
             child = problem.result(state, a)
@@ -101,7 +104,7 @@ def dls(problem, limit, out=None):
         out.explored.append(state)
         out.max_frontier = max(out.max_frontier, len(path))
         if problem.is_goal(state):
-            out.path, out.cost = path, cost
+            out.path, out.cost, out.start = path, cost, path[0]
             return True
         if depth == limit:
             return False
@@ -111,7 +114,9 @@ def dls(problem, limit, out=None):
                 return True
         return False
 
-    go(problem.initial_state, [problem.initial_state], 0)
+    for start in problem.starts():
+        if go(start, [start], 0):
+            break
     return out
 
 

@@ -3,6 +3,11 @@
 
 class Problem:
     initial_state = None
+    initial_states = None          # several entrances: the search starts from all of them
+
+    def starts(self):
+        """Every state the search may begin at. One unless the problem says otherwise."""
+        return list(self.initial_states or [self.initial_state])
 
     def actions(self, state):
         raise NotImplementedError
