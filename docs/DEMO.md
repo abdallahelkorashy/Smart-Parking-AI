@@ -63,8 +63,8 @@ The harder case: the goal is far away, then twelve cars compete for twelve spots
 
 - **Click:** the `Live traffic` tab.
 - **What appears:** cars arriving through the four entrances (two per floor, on opposite corners), parking, and driving out through an exit, with counters for occupied, parked, left out, re-plans and reserved.
-- **Say:** "A real garage has more than one way in and out, so we widened it: four entrances and four exits, on the corners, with the second floor mirrored so a car coming up the ramp meets a gate instead of driving the length of the floor. A car frees its spot the moment it drives off it, not when it reaches the gate, and that is what the occupancy number counts."
-- **Be ready for:** "What is the ramp doing?" A car that takes it comes out on the other floor at the opposite end of the same row, and it costs 5, so the search weighs the floor change like any other move. The lift is for people: walking distance uses it, cars may not drive into it.
+- **Say:** "A real garage has more than one way in and out, so we widened it: four entrances and four exits, on the corners, with the second floor mirrored so the gates are not stacked on one side of the building. A car frees its spot the moment it drives off it, not when it reaches the gate, and that is what the occupancy number counts."
+- **Be ready for:** "What is the ramp doing?" A car that takes it comes out on the same row and column one floor up, and it costs 5, so the search weighs the floor change like any other move. The lift is for people: walking distance uses it, cars may not drive into it.
 - **Set:** the "Spot claim" dropdown to `claimed on arrival (old)`, let it run, then back to `reserved at choice time (new)`.
 - **Say:** "This is the doctor's note about two cars and one spot. The old rule was: both cars drive at the same spot, whoever arrives first wins, the loser re-plans. The new rule is: a car reserves the spot when it chooses it, so the case never happens. Re-plans go from about ten per run to zero, and the same number of cars still park."
 

@@ -13,7 +13,7 @@ That is the real-world problem this project takes: not "find a path in a grid", 
 
 An interactive simulator of one garage, plus the AI that drives it.
 
-- **The garage.** Two floors of 18 × 9 cells: four entrances `X` and four exits `O` on the corners of each floor, a ramp `R` that comes out on the other floor at the opposite end of its row, two lifts `L` for the people (cars may not drive into them), regular spots `P`, accessible spots `H`, charging spots `E`, congested lanes `M` that cost more, and closed cells `#`. The map can be edited by clicking it, while the simulation runs.
+- **The garage.** Two floors of 18 × 9 cells: four entrances `X` and four exits `O` on the corners of each floor, a ramp `R` that joins the two floors, two lifts `L` for the people (cars may not drive into them), regular spots `P`, accessible spots `H`, charging spots `E`, congested lanes `M` that cost more, and closed cells `#`. The map can be edited by clicking it, while the simulation runs.
 - **The car.** It arrives at the entrance, plans to a suitable free spot, drives the path, and re-plans when its spot is taken or a lane is closed. It is animated on an HTML canvas, with the states the algorithm examined painted behind it.
 - **The comparison layer.** The same garage is used to run the course's techniques side by side: six search algorithms on one problem, the five agent types of the course on 500 random worlds, the decision-point abstraction against the full grid, two drivers competing with minimax and alpha-beta, and a genetic algorithm assigning twelve cars to twelve spots at once.
 - **The delivery.** A Python standard-library HTTP server and one HTML page, so the whole project runs with `python server.py` (or a double-click on `run.bat`) and nothing to install.
@@ -38,10 +38,10 @@ An interactive simulator of one garage, plus the AI that drives it.
 | State | `(floor, row, column)` |
 | Initial state | Any of the four entrance cells |
 | Actions | Up, Down, Left, Right; RampUp and RampDown on a ramp cell |
-| Transition model | The neighbouring cell, or, on a ramp, the opposite end of the ramp row on the other floor |
+| Transition model | The neighbouring cell, or, on a ramp, the same cell one floor up |
 | Goal test | A free spot that suits the driver: `P` for regular, `H` or `P` for accessible, `E` or `P` for electric |
 | Action cost | 1 for a lane, 3 for a congested lane, 5 for a ramp |
-| Heuristic | The cheaper of Manhattan to the nearest suitable spot on this floor and the route through the ramp (5 for the ramp, then Manhattan from where it comes out) |
+| Heuristic | Manhattan to the nearest suitable spot, plus 5 for every floor the car has to change |
 
 The heuristic ignores walls and congestion. That makes it a relaxed problem, so it never overestimates the real cost, so A* stays optimal. Cars may not drive through a spot, only into the goal spot.
 
