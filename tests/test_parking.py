@@ -14,12 +14,23 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from parking.abstraction import DecisionProblem
 from parking.adversarial import TreeGame, ParkingDuel, search_game, play
 from parking.agents import compare
-from parking.garage import Garage, ParkingProblem, DRIVERS
+from parking.garage import Garage, ParkingProblem, DRIVERS, SPOTS
 from parking.genetic import roulette, one_point, bit_flip, Assignment, evolve, evolve_best
 from parking.problem import SLIDE_MAP
-from parking.traffic import simulate
+from parking.traffic import ExitProblem, simulate
 from parking.lab import alphabeta_trace, genetic_example, heuristic_experiment, inflated_map, trace_best_first
 from parking.search import ALGORITHMS, bfs, ucs, greedy, astar
+
+
+def lane_network(garage, start):
+    """Cells a car can drive to from `start` without crossing a spot, a wall or a lift."""
+    seen, queue = {start}, [start]
+    for s in queue:
+        for _, n in garage.neighbours(s):
+            if n not in seen and garage.cell(n) not in SPOTS + "#L":
+                seen.add(n)
+                queue.append(n)
+    return seen
 
 
 class Slides(unittest.TestCase):
@@ -65,7 +76,9 @@ class Parking(unittest.TestCase):
                 best = ucs(p).cost
                 self.assertEqual(astar(p).cost, best)
                 self.assertEqual(ucs(DecisionProblem(p)).cost, best)
-                self.assertLessEqual(p.h(p.initial_state), best)
+                for start in p.starts():            # one per entrance: h is admissible at each
+                    self.assertLessEqual(p.h(start), ucs(ParkingProblem(Garage(), "regular",
+                                                                       start=start, goal=spot)).cost)
 
     def test_full_garage(self):
         g = Garage()
@@ -75,7 +88,7 @@ class Parking(unittest.TestCase):
 
     def test_duel(self):
         g = Garage()
-        out = play(ParkingDuel(g, g.entrance, (0, 6, 12), [(0, 4, 3), (0, 5, 3)]), depth=4)
+        out = play(ParkingDuel(g, g.entrance, (0, 6, 13), [(0, 4, 3), (0, 5, 3)]), depth=4)
         self.assertLessEqual(out["alphabeta_leaves"], out["minimax_leaves"])
 
     def test_lab_matches_slides(self):
@@ -126,6 +139,133 @@ class Parking(unittest.TestCase):
         data = json.loads(path.read_text())
         self.assertEqual(data["episodes"], 500)
         self.assertEqual(data["agents"]["regular"], agent_rows())
+
+
+class Gates(unittest.TestCase):
+    """Several entrances and several exits, on both floors, and a real way out."""
+
+    def test_more_than_one_entrance_and_exit(self):
+        g = Garage()
+        self.assertGreaterEqual(len(g.entrances), 2)
+        self.assertGreaterEqual(len(g.exits), 2)
+        self.assertEqual(len({e[0] for e in g.entrances}), 2)      # both floors
+        self.assertEqual(len({e[0] for e in g.exits}), 2)
+        self.assertEqual(set(g.entrances) & set(g.exits), set())   # a gate is in or out
+
+    def test_every_spot_is_reachable_from_some_entrance(self):
+        for driver, kinds in DRIVERS.items():
+            g = Garage()
+            for spot in g.find(kinds):
+                self.assertTrue(ucs(ParkingProblem(g, driver, goal=spot)).found, (driver, spot))
+
+    def test_multi_start_is_the_best_entrance(self):
+        g = Garage()
+        for driver in DRIVERS:
+            goal = (0, 2, 2)
+            multi = ucs(ParkingProblem(g, driver, goal=goal)).cost
+            single = [ucs(ParkingProblem(g, driver, start=e, goal=goal)).cost for e in g.entrances]
+            self.assertEqual(multi, min(single))
+            self.assertEqual(astar(ParkingProblem(g, driver, goal=goal)).cost, multi)
+
+    def test_every_gate_has_a_lane_path_into_the_garage(self):
+        """A gate is only a gate if a car can drive from it into the garage without
+        crossing a spot, a wall or the people lift."""
+        g = Garage()
+        for gate in g.entrances + g.exits:
+            reach = lane_network(g, gate)
+            self.assertEqual(len({s[0] for s in reach}), 2, gate)      # it reaches both floors
+            serves = {n for s in reach for _, n in g.neighbours(s) if g.cell(n) in SPOTS}
+            self.assertTrue(serves, gate)                              # and it leads to spots
+
+    def test_a_car_drives_out_through_an_exit(self):
+        g = Garage()
+        for spot in g.find("PHE")[::25]:
+            r = ucs(ExitProblem(g, spot))
+            self.assertTrue(r.found, spot)
+            self.assertIn(r.path[-1], set(g.exits))
+
+
+class Ramp(unittest.TestCase):
+    """The ramp is a real vertical transition: it moves the car across the floor."""
+
+    def test_ramp_arrives_at_the_opposite_end(self):
+        g = Garage()
+        links = g.ramp_links()
+        self.assertTrue(links)
+        for start, arrival in links:
+            self.assertNotEqual(start[0], arrival[0])                  # it changes floor
+            self.assertEqual(start[1], arrival[1])                     # same row
+            self.assertEqual(arrival[2], len(g.layout[arrival[0]][arrival[1]]) - 1 - start[2])
+            self.assertNotEqual(arrival[2], start[2])                  # the opposite end
+            self.assertNotIn(g.cell(arrival), SPOTS + "#L")            # it lands on a lane
+            self.assertEqual(g.step_cost(start, arrival), 5)           # and it costs 5
+
+    def test_ramp_cannot_drop_a_car_somewhere_it_could_not_reach(self):
+        """Every arrival point is a lane the car could have driven to on that floor, so
+        the ramp is a cost, not a way through a wall into a sealed pocket."""
+        g = Garage()
+        links = g.ramp_links()
+        self.assertTrue(links)
+        for _, arrival in links:
+            self.assertIn(arrival, lane_network(g, arrival))
+            gate = next(e for e in g.exits if e[0] == arrival[0])
+            self.assertIn(arrival, lane_network(g, gate))              # reachable from a gate
+            self.assertFalse(g.cell(arrival) in SPOTS + "#L")
+
+    def test_the_lift_is_not_a_car_path(self):
+        g = Garage()
+        p = ParkingProblem(g, "regular")
+        for lift in g.lifts:
+            self.assertFalse(p.can_enter(lift))
+        for driver in DRIVERS:
+            for name, run in ALGORITHMS.items():
+                path = run(ParkingProblem(g, driver)).path
+                self.assertFalse([s for s in path if g.cell(s) == "L"], (driver, name))
+
+
+class Traffic(unittest.TestCase):
+    """The race for one spot, and occupancy accounting when cars drive out."""
+
+    def test_reservation_removes_the_race(self):
+        new, old = [], []
+        for seed in (1, 7, 11, 23):
+            new.append(simulate(Garage(), ticks=150, seed=seed, reserve=True)[-1])
+            old.append(simulate(Garage(), ticks=150, seed=seed, reserve=False)[-1])
+        self.assertEqual(sum(r["replans"] for r in new), 0)        # nobody loses a claimed spot
+        self.assertGreater(sum(r["replans"] for r in old), 0)      # the old rule did lose spots
+        # throughput is unchanged: the point is the wasted trip, not more cars parked
+        self.assertLessEqual(abs(sum(r["parked"] for r in new) - sum(r["parked"] for r in old)), 2)
+
+    def test_one_car_per_spot_and_occupancy_matches(self):
+        for seed in range(3):
+            for frame in simulate(Garage(), ticks=120, seed=seed):
+                self.assertEqual(len(frame["occupied"]), frame["parked_now"])
+                self.assertLessEqual(frame["rate"], 100)
+
+    def test_cars_do_leave_the_garage(self):
+        last = simulate(Garage(), ticks=150, seed=3)[-1]
+        self.assertGreater(last["left"], 0)
+        self.assertGreater(last["parked"], 0)
+
+
+class Benchmark(unittest.TestCase):
+    """The benchmark has to be repeatable and its committed copy has to be current."""
+
+    def test_benchmark_is_reproducible(self):
+        import benchmark
+        a, b = benchmark.run(garages=3, traffic_garages=1), benchmark.run(garages=3, traffic_garages=1)
+        self.assertEqual(a["search"], b["search"])
+        self.assertEqual(a["traffic"], b["traffic"])
+
+    def test_committed_benchmark_is_consistent(self):
+        import benchmark
+        data = json.loads((Path(__file__).resolve().parent.parent / "results" / "benchmark.json").read_text())
+        self.assertEqual((data["seed"], data["garages"]), (benchmark.SEED, benchmark.GARAGES))
+        names = [r["algorithm"] for r in data["search"]]
+        self.assertEqual(len(names), 7)
+        best = {r["algorithm"]: r["optimal"] for r in data["search"]}
+        self.assertEqual((best["UCS"], best["A*"], best["UCS on decision points"]), (100, 100, 100))
+        self.assertEqual(data["traffic"]["reserve"]["replans"], 0)
 
 
 if __name__ == "__main__":
