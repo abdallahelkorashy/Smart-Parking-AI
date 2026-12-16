@@ -13,7 +13,7 @@ That is the real-world problem this project takes: not "find a path in a grid", 
 
 An interactive simulator of one garage, plus the AI that drives it.
 
-- **The garage.** Two floors of 13 × 7 cells: an entrance `X`, a ramp `R` between the floors, a lift `L` for the people, regular spots `P`, accessible spots `H`, charging spots `E`, congested lanes `M` that cost more, and closed cells `#`. The map can be edited by clicking it, while the simulation runs.
+- **The garage.** Two floors of 18 × 9 cells: four entrances `X` and four exits `O` on the corners of each floor, a ramp `R` that comes out on the other floor at the opposite end of its row, two lifts `L` for the people (cars may not drive into them), regular spots `P`, accessible spots `H`, charging spots `E`, congested lanes `M` that cost more, and closed cells `#`. The map can be edited by clicking it, while the simulation runs.
 - **The car.** It arrives at the entrance, plans to a suitable free spot, drives the path, and re-plans when its spot is taken or a lane is closed. It is animated on an HTML canvas, with the states the algorithm examined painted behind it.
 - **The comparison layer.** The same garage is used to run the course's techniques side by side: six search algorithms on one problem, the five agent types of the course on 500 random worlds, the decision-point abstraction against the full grid, two drivers competing with minimax and alpha-beta, and a genetic algorithm assigning twelve cars to twelve spots at once.
 - **The delivery.** A Python standard-library HTTP server and one HTML page, so the whole project runs with `python server.py` (or a double-click on `run.bat`) and nothing to install.
@@ -36,12 +36,12 @@ An interactive simulator of one garage, plus the AI that drives it.
 | Part | In this garage |
 |------|----------------|
 | State | `(floor, row, column)` |
-| Initial state | The entrance cell |
+| Initial state | Any of the four entrance cells |
 | Actions | Up, Down, Left, Right; RampUp and RampDown on a ramp cell |
-| Transition model | The neighbouring cell, or the same cell on the other floor for a ramp |
+| Transition model | The neighbouring cell, or, on a ramp, the opposite end of the ramp row on the other floor |
 | Goal test | A free spot that suits the driver: `P` for regular, `H` or `P` for accessible, `E` or `P` for electric |
 | Action cost | 1 for a lane, 3 for a congested lane, 5 for a ramp |
-| Heuristic | Manhattan distance to the nearest suitable spot, plus 5 per floor change |
+| Heuristic | The cheaper of Manhattan to the nearest suitable spot on this floor and the route through the ramp (5 for the ramp, then Manhattan from where it comes out) |
 
 The heuristic ignores walls and congestion. That makes it a relaxed problem, so it never overestimates the real cost, so A* stays optimal. Cars may not drive through a spot, only into the goal spot.
 
@@ -49,8 +49,8 @@ The heuristic ignores walls and congestion. That makes it a relaxed problem, so 
 
 - **The performance measure** is the drive cost plus twice the walking distance from the spot to the lift, and 200 if the car never parks. It is the same measure for every agent, so the comparison is fair.
 - **The agent comparison:** five agents, each on the same 500 random worlds with the garage 85% full. Result: goal-based 96% parked at an average score of 31.1, utility-based 92% at 37.2, learning 93% at 35.6, model-based 66% at 84.5, simple reflex 27% at 151.7.
-- **The search comparison:** six algorithms on one garage, all racing to the farthest free spot. UCS takes out 104 states and A* 69 for the same optimal cost of 30; Greedy takes out 60 but has no optimality guarantee; IDS pays 2202 for the same answer; the decision-point abstraction needs 21.
-- **The genetic algorithm** is compared with first come, first served on a full garage, twelve cars and exactly twelve free spots: 449 against 943, best of eight seeds.
+- **The search comparison:** six algorithms on one garage, all racing to the farthest free spot. UCS takes out 154 states and A* 23 for the same optimal cost of 12; Greedy takes out 13 but has no optimality guarantee; IDS pays 828 for the same answer; the decision-point abstraction needs 53 states and 4 steps instead of 10. The same comparison is repeated on 100 random garages, so the table is statistics and not one run.
+- **The genetic algorithm** is compared with first come, first served on a full garage, twelve cars and exactly twelve free spots: 350 against 514, best of eight seeds.
 - **Correctness** is checked by 14 tests: every algorithm parks legally for every driver type, A* matches the UCS optimum on every spot, the abstraction matches it too, a full garage returns no solution, the genetic algorithm never uses a spot twice, and the numbers printed in the course slides are reproduced exactly.
 - **Reproducibility:** `python make_results.py` regenerates every number above from the same functions the app calls, and writes them to `results/results.md` with a chart. If the code and the README ever disagree, the script and the tests say so.
 
@@ -77,4 +77,4 @@ The heuristic ignores walls and congestion. That makes it a relaxed problem, so 
 
 ## 8. Out of scope
 
-Everything here is simulated. There is no camera, sensor or hardware, and the agent is given the true occupancy of the garage. The costs (congestion 3, ramp 5, walking weight 2, failure score 200) are our own choices, not measurements from a real garage. The garage has one fixed shape, two floors, one entrance and one lift. Those limits are listed in the README, with what we would do next about each one.
+Everything here is simulated. There is no camera, sensor or hardware, and the agent is given the true occupancy of the garage. The costs (congestion 3, ramp 5, walking weight 2, failure score 200) are our own choices, not measurements from a real garage. The garage has one fixed shape: two floors, four entrances, four exits and two lifts. Those limits are listed in the README, with what we would do next about each one.
